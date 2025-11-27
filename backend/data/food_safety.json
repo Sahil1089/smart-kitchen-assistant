@@ -1,0 +1,18 @@
+{
+  "milk": {
+    "sideEffects": ["Stomach pain", "Food poisoning", "Vomiting", "Diarrhea"],
+    "remedies": ["Drink ORS", "Stay hydrated", "Consume probiotics", "Visit doctor if symptoms persist"]
+  },
+  "bread": {
+    "sideEffects": ["Mold exposure", "Allergic reaction", "Nausea"],
+    "remedies": ["Rinse mouth", "Drink water", "Take antihistamine if allergic", "Seek medical help if breathing issues"]
+  },
+  "egg": {
+    "sideEffects": ["Salmonella infection", "Fever", "Vomiting", "Diarrhea"],
+    "remedies": ["ORS hydration", "Electrolytes", "Doctor visit recommended"]
+  },
+  "cheese": {
+    "sideEffects": ["Mold ingestion", "Stomach cramps", "Lethargy"],
+    "remedies": ["Activated charcoal (if advised)", "Plenty of fluids", "Seek doctor if severe"]
+  }
+}

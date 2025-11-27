@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Kitchen Assistant</title>
+
+  <!-- Dependencies -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+ 
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <!-- =========================
+        BEAUTIFUL UI RE-DESIGN
+  ========================== -->
+  <style>
+
+    body {
+      background: linear-gradient(135deg, #0d1b2a, #1b263b, #415a77);
+      color: #e0e6ed;
+      font-family: "Segoe UI", sans-serif;
+      padding: 30px 0;
+    }
+
+    .container-box {
+      width: 90%;
+      max-width: 1300px;
+      margin: auto;
+    }
+
+    .app-title {
+      text-align: center;
+      font-size: 2.7rem;
+      font-weight: 800;
+      color: #a8dadc;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-top: -10px;
+      margin-bottom: 30px;
+      color: #c8d9e6;
+    }
+
+    /* Card Styling */
+    .ui-card {
+      background: #112031;
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: 0.25s;
+    }
+
+    .ui-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
+
+    .section-title {
+      color: #76c7ff;
+      font-size: 1.3rem;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    /* Scanner Area */
+    #reader {
+      width: 100%;
+      min-height: 270px;
+      border-radius: 12px;
+      background: #0b1a2a;
+      border: 1px dashed #335b87;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #8baec8;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    /* Input Fields */
+    .form-control, .form-select {
+      background: #0b1a2a !important;
+      border: 1px solid #264b73 !important;
+      color: #cfe9ff !important;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #4db8ff !important;
+      box-shadow: 0px 0px 8px rgba(77,184,255,0.5) !important;
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 8px !important;
+      font-weight: 500;
+    }
+
+    .btn-custom {
+      background: linear-gradient(135deg, #1e90ff, #00b4d8);
+      color: white;
+      border: none;
+    }
+    .btn-custom:hover {
+      opacity: 0.9;
+    }
+
+    /* Stored Items */
+    #productsList div {
+      background: #0b1a2a;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 12px;
+      border: 1px solid #264b73;
+    }
+
+    /* Chart & Calendar */
+    #calendar {
+      background: #0b1a2a;
+      padding: 15px;
+      border-radius: 15px;
+    }
+
+  </style>
+</head>
+
+<body>
+  
+
+  <div class="container-box">
+
+    <!-- HEADER -->
+    <h1 class="app-title">
+      <i class="bi bi-basket"></i> Smart <span style="color:#48cae4">Kitchen</span> Assistant
+    </h1>
+    <p class="subtitle">Scan items, auto-detect expiry & get alerts — AI powered.</p>
+
+    <!-- SCANNER CARD -->
+    <div class="ui-card">
+      <h4 class="section-title"><i class="bi bi-upc-scan"></i> Scanner</h4>
+
+      <div id="reader">Camera will appear here…</div>
+
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <button id="startBarcode" class="btn btn-custom"><i class="bi bi-upc"></i> Start Barcode</button>
+        <button id="stopBarcode" class="btn btn-outline-light">Stop</button>
+
+        <button id="startQR" class="btn btn-success"><i class="bi bi-qr-code"></i> Start QR</button>
+        <button id="stopQR" class="btn btn-outline-light">Stop QR</button>
+
+        <input type="file" id="imageInput" accept="image/*" class="form-control w-auto" />
+        <button id="scanImageBtn" class="btn btn-info text-dark fw-bold">Scan Image (OCR)</button>
+
+        <input type="file" id="imageFile" accept="image/*" class="form-control w-auto">
+        <button id="scanImage" class="btn btn-warning">Scan Image (AI)</button>
+      </div>
+
+      <div id="scanMsg" class="mt-2 text-info"></div>
+    </div>
+
+    <!-- ADD GROCERY CARD -->
+    <div class="ui-card">
+      <h4 class="section-title"><i class="bi bi-plus-circle"></i> Add Grocery</h4>
+
+      <div class="row g-3">
+        <div class="col-md-4"><input id="name" class="form-control" placeholder="Item name"></div>
+        <div class="col-md-4"><input id="info" class="form-control" placeholder="Auto-filled info" readonly></div>
+        <div class="col-md-2"><input id="typical" type="number" class="form-control" placeholder="Shelf life"></div>
+
+        <div class="col-md-2">
+          <select id="storage" class="form-select">
+            <option value="fridge">Fridge</option>
+            <option value="pantry">Pantry</option>
+          </select>
+        </div>
+
+        <div class="col-md-4"><input id="email" class="form-control" placeholder="Notification email"></div>
+
+        <div class="col-md-2">
+          <button id="addManual" class="btn btn-primary w-100">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORED GROCERIES -->
+    <div class="ui-card">
+      <h4 class="section-title"><i class="bi bi-bag-check"></i> Stored Groceries</h4>
+      <div id="productsList">Loading…</div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="ui-card">
+      <h4 class="section-title"><i class="bi bi-graph-up"></i> Expiry Analytics</h4>
+      <canvas id="expiryChart"></canvas>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="ui-card">
+      <h4 class="section-title"><i class="bi bi-calendar-event"></i> Expiry Calendar</h4>
+      <div id="calendar"></div>
+    </div>
+
+  </div>
+
+  <!-- Script Link -->
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+  <script src="script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

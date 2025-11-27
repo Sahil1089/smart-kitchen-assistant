@@ -1,0 +1,5 @@
+{
+  "0123456789012": { "name": "Example Milk 500ml", "typicalShelfLifeDays": 7 },
+  "8901234567890": { "name": "Example Bread", "typicalShelfLifeDays": 5 },
+  "viksl": { "name": "Viksl Item", "typicalShelfLifeDays": 3 }
+}
